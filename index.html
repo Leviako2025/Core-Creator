@@ -399,6 +399,7 @@
       if (!paused) {
         const step = delta * speed;
         elapsed += step;
+        galaxy.update(step);
 
         world.rotation.y += step * 0.12;
 
