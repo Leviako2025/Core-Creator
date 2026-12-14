@@ -132,6 +132,7 @@
     import * as THREE from "three";
     import { OrbitControls } from "three/addons/controls/OrbitControls.js";
     import { createGalaxy } from "./galaxy.js";
+    import { createCreature } from "./creatures.js";
 
     const STORAGE_KEY = "my-galaxy-v1";
     const WORLD_RADIUS = 5;
@@ -283,8 +284,27 @@
     const beings = [];
     const up = new THREE.Vector3(0, 1, 0);
 
-    const bodyGeometry = new THREE.SphereGeometry(0.16, 12, 12);
-    const headGeometry = new THREE.SphereGeometry(0.11, 12, 12);
+    function createBeing() {
+  if (beings.length >= MAX_BEINGS) return;
+
+  const creature = createCreature();
+
+  const being = {
+    mesh: creature.mesh,
+    creature,
+    latitude: Math.asin(Math.random() * 2 - 1),
+    longitude: Math.random() * Math.PI * 2,
+    direction: Math.random() * Math.PI * 2,
+    pace: 0.03 + Math.random() * 0.04
+  };
+
+  updateBeingPosition(being);
+
+  world.add(creature.mesh);
+  beings.push(being);
+
+  populationLabel.textContent = beings.length;
+}
 
     function updateBeingPosition(being) {
       const normal = new THREE.Vector3(
