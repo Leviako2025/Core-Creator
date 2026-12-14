@@ -82,7 +82,6 @@ export function createTower() {
   const crownRing = addRing(0.43, 0.025, 2.78);
 
   const supportGeometry = new THREE.CylinderGeometry(0.035, 0.065, 1.75, 5);
-  const supports = [];
   for (let i = 0; i < 6; i++) {
     const angle = (i / 6) * Math.PI * 2;
     const support = addMesh(
@@ -92,7 +91,6 @@ export function createTower() {
     );
     support.rotation.z = Math.cos(angle) * 0.12;
     support.rotation.x = -Math.sin(angle) * 0.12;
-    supports.push(support);
   }
 
   const halo = addRing(0.9, 0.018, 0.55);
