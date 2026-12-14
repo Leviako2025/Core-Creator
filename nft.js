@@ -26,6 +26,14 @@ const PAYMENT_TOKEN_ABI = [
   "function approve(address spender, uint256 amount) returns (bool)"
 ];
 
+function errorText(error) {
+  if (error?.code === 4001 || error?.code === "ACTION_REJECTED") {
+    return "Wallet request was rejected.";
+  }
+
+  return error?.shortMessage || error?.reason || error?.message || "Unknown error.";
+}
+
 export function initializeNftCollection() {
   const connectButton = document.getElementById("connectWallet");
   const loadButton = document.getElementById("loadCollection");
@@ -65,14 +73,6 @@ export function initializeNftCollection() {
 
   function setWalletStatus(message) {
     walletStatus.textContent = message;
-  }
-
-  function errorText(error) {
-    if (error?.code === 4001 || error?.code === "ACTION_REJECTED") {
-      return "Wallet request was rejected.";
-    }
-
-    return error?.shortMessage || error?.reason || error?.message || "Unknown error.";
   }
 
   function updateButtons() {
@@ -191,9 +191,18 @@ export function initializeNftCollection() {
     const visibleCount = Number(balance > 20n ? 20n : balance);
     ownedCharacters.replaceChildren();
 
-    for (let index = 0; index < visibleCount; index++) {
-      const tokenId = await reader.tokenOfOwnerByIndex(walletAddress, index);
-      const tokenUri = await reader.tokenURI(tokenId);
+    const tokenIds = await Promise.all(
+      Array.from({ length: visibleCount }, (_, index) =>
+        reader.tokenOfOwnerByIndex(walletAddress, index)
+      )
+    );
+    const tokenUris = await Promise.all(
+      tokenIds.map((tokenId) => reader.tokenURI(tokenId))
+    );
+
+    for (let index = 0; index < tokenIds.length; index++) {
+      const tokenId = tokenIds[index];
+      const tokenUri = tokenUris[index];
       const encodedMetadata = tokenUri.split(",")[1];
       if (!tokenUri.startsWith("data:application/json;base64,") || !encodedMetadata) {
         throw new Error(`Character #${tokenId.toString()} has unsupported metadata.`);
