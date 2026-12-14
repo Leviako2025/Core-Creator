@@ -349,13 +349,14 @@
     }
 
     function clearBeings() {
-      for (const being of beings) {
-        world.remove(being.mesh);
-        being.mesh.children[0].material.dispose();
-      }
-      beings.length = 0;
-      populationLabel.textContent = "0";
-    }
+  for (const being of beings) {
+    world.remove(being.mesh);
+    being.creature.dispose();
+  }
+
+  beings.length = 0;
+  populationLabel.textContent = "0";
+}
 
     function save() {
       try {
