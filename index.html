@@ -285,26 +285,26 @@
     const up = new THREE.Vector3(0, 1, 0);
 
     function createBeing() {
-  if (beings.length >= MAX_BEINGS) return;
+      if (beings.length >= MAX_BEINGS) return;
 
-  const creature = createCreature();
+      const creature = createCreature();
 
-  const being = {
-    mesh: creature.mesh,
-    creature,
-    latitude: Math.asin(Math.random() * 2 - 1),
-    longitude: Math.random() * Math.PI * 2,
-    direction: Math.random() * Math.PI * 2,
-    pace: 0.03 + Math.random() * 0.04
-  };
+      const being = {
+        mesh: creature.mesh,
+        creature,
+        latitude: Math.asin(Math.random() * 2 - 1),
+        longitude: Math.random() * Math.PI * 2,
+        direction: Math.random() * Math.PI * 2,
+        pace: 0.03 + Math.random() * 0.04
+      };
 
-  updateBeingPosition(being);
+      updateBeingPosition(being);
 
-  world.add(creature.mesh);
-  beings.push(being);
+      world.add(creature.mesh);
+      beings.push(being);
 
-  populationLabel.textContent = beings.length;
-}
+      populationLabel.textContent = beings.length;
+    }
 
     function updateBeingPosition(being) {
       const normal = new THREE.Vector3(
@@ -317,46 +317,15 @@
       being.mesh.quaternion.setFromUnitVectors(up, normal);
     }
 
-    function createBeing() {
-      if (beings.length >= MAX_BEINGS) return;
-
-      const color = new THREE.Color().setHSL(Math.random(), 0.75, 0.65);
-      const material = new THREE.MeshStandardMaterial({ color });
-
-      const creature = new THREE.Group();
-
-      const body = new THREE.Mesh(bodyGeometry, material);
-      body.position.y = 0.16;
-      body.scale.set(0.8, 1.2, 0.8);
-      creature.add(body);
-
-      const head = new THREE.Mesh(headGeometry, material);
-      head.position.y = 0.38;
-      creature.add(head);
-
-      const being = {
-        mesh: creature,
-        latitude: Math.asin(Math.random() * 2 - 1),
-        longitude: Math.random() * Math.PI * 2,
-        direction: Math.random() * Math.PI * 2,
-        pace: 0.03 + Math.random() * 0.04
-      };
-
-      updateBeingPosition(being);
-      world.add(creature);
-      beings.push(being);
-      populationLabel.textContent = beings.length;
-    }
-
     function clearBeings() {
-  for (const being of beings) {
-    world.remove(being.mesh);
-    being.creature.dispose();
-  }
+      for (const being of beings) {
+        world.remove(being.mesh);
+        being.creature.dispose();
+      }
 
-  beings.length = 0;
-  populationLabel.textContent = "0";
-}
+      beings.length = 0;
+      populationLabel.textContent = "0";
+    }
 
     function save() {
       try {
