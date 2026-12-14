@@ -3,16 +3,17 @@ import * as THREE from "three";
 
 // CORE CREATOR — ORIGINAL HOLOGRAPHIC CREATURE ENGINE
 
-export function createCreature() {
+export function createCreature(options = {}) {
   const root = new THREE.Group();
-  root.name = "CoreCreature";
+  const isGuardian = options.type === "guardian";
+  root.name = isGuardian ? "GalacticGuardian" : "CoreCreature";
 
   const model = new THREE.Group();
   root.add(model);
 
-  const hue = Math.random();
+  const hue = isGuardian ? 0.68 : Math.random();
 
-  const mainColor = new THREE.Color().setHSL(hue, 0.85, 0.62);
+  const mainColor = new THREE.Color().setHSL(hue, isGuardian ? 1 : 0.85, isGuardian ? 0.58 : 0.62);
   const glowColor = new THREE.Color().setHSL(hue, 1, 0.72);
 
   const bodyMaterial = new THREE.MeshPhysicalMaterial({
@@ -130,6 +131,66 @@ export function createCreature() {
   ring.position.y = 0.35;
   model.add(ring);
 
+  if (isGuardian) {
+    model.scale.setScalar(1.35);
+
+    const armorMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x79e8ff,
+      emissive: 0x176ca8,
+      emissiveIntensity: 1.2,
+      metalness: 0.8,
+      roughness: 0.12,
+      clearcoat: 1
+    });
+
+    for (const side of [-1, 1]) {
+      const shoulder = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.22, 0),
+        armorMaterial
+      );
+      shoulder.position.set(side * 0.5, 0.62, 0);
+      shoulder.scale.set(1, 0.75, 0.7);
+      shoulder.rotation.z = side * 0.18;
+      model.add(shoulder);
+
+      const wing = new THREE.Mesh(
+        new THREE.ConeGeometry(0.16, 0.75, 4),
+        armorMaterial
+      );
+      wing.position.set(side * 0.58, 0.28, -0.18);
+      wing.rotation.z = side * 0.95;
+      model.add(wing);
+    }
+
+    const shield = new THREE.Mesh(
+      new THREE.TorusGeometry(0.82, 0.028, 12, 96),
+      new THREE.MeshBasicMaterial({
+        color: 0x7ffcff,
+        transparent: true,
+        opacity: 0.75,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    shield.position.y = 0.45;
+    shield.rotation.y = Math.PI / 2;
+    model.add(shield);
+    root.userData.shield = shield;
+
+    const core = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.11, 1),
+      new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.95
+      })
+    );
+    core.position.set(0, 0.48, 0.38);
+    model.add(core);
+    root.userData.core = core;
+  }
+
   // Tail
   const tail = sphere(
     "EnergyTail",
@@ -159,6 +220,14 @@ export function createCreature() {
       ring.rotation.z += delta * 0.8;
 
       tail.rotation.x = Math.sin(time * 1.5) * 0.25;
+
+      if (isGuardian) {
+        const shield = root.userData.shield;
+        const core = root.userData.core;
+        shield.rotation.z += delta * 0.45;
+        core.rotation.y += delta * 2;
+        core.scale.setScalar(1 + Math.sin(time * 3) * 0.12);
+      }
 
       // Orbiting energy particles
       particles.forEach((particle) => {
