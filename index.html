@@ -86,11 +86,181 @@
       background: #343958;
     }
 
+    #battle {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 10;
+      width: min(390px, calc(100vw - 32px));
+      padding: 16px;
+      border: 1px solid rgba(120, 232, 255, 0.55);
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(8, 18, 44, 0.94), rgba(38, 18, 74, 0.94));
+      box-shadow: 0 0 35px rgba(89, 211, 255, 0.24), inset 0 0 24px rgba(126, 93, 255, 0.12);
+      backdrop-filter: blur(12px);
+    }
+
+    #battleHeader {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      color: #dffaff;
+      font-size: 13px;
+    }
+
+    .health {
+      height: 7px;
+      margin: 6px 0 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(3, 5, 18, 0.9);
+    }
+
+    .healthFill {
+      height: 100%;
+      width: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #5edaff, #9e78ff);
+      box-shadow: 0 0 12px #79e8ff;
+      transition: width 220ms ease;
+    }
+
+    #enemyHealthFill {
+      background: linear-gradient(90deg, #ff7ad9, #ffb45e);
+      box-shadow: 0 0 12px #ff78c8;
+    }
+
+    #battleActions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    #battleActions button {
+      margin: 0;
+    }
+
+    #battleMessage {
+      min-height: 18px;
+      margin: 10px 0 0;
+      color: #cbd1ff;
+      font-size: 12px;
+    }
+
     .help {
       margin: 16px 0 0;
       color: #aaaed0;
       font-size: 12px;
       line-height: 1.5;
+    }
+
+    #collection {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 10;
+      width: min(340px, calc(100vw - 32px));
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      padding: 16px;
+      border: 1px solid rgba(95, 220, 255, 0.55);
+      border-radius: 14px;
+      background: rgba(8, 12, 31, 0.94);
+      box-shadow: 0 0 28px rgba(49, 168, 255, 0.2);
+      backdrop-filter: blur(12px);
+    }
+
+    #collection h2 {
+      margin: 0 0 4px;
+      color: #c9f9ff;
+      font-size: 18px;
+    }
+
+    .collection-subtitle,
+    #walletStatus,
+    #collectionStatus {
+      color: #aeb8db;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    #walletStatus,
+    #collectionStatus {
+      overflow-wrap: anywhere;
+    }
+
+    #collection input {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid #444d79;
+      border-radius: 8px;
+      background: #080d22;
+      color: white;
+    }
+
+    #collection button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    #collectionStats {
+      margin: 12px 0;
+      color: #d7ddff;
+      font-size: 13px;
+    }
+
+    #ownedCharacters {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .nftCard {
+      overflow: hidden;
+      border: 1px solid rgba(112, 218, 255, 0.3);
+      border-radius: 9px;
+      background: rgba(8, 13, 35, 0.9);
+    }
+
+    .nftCard img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+    }
+
+    .nftCard span {
+      display: block;
+      padding: 7px;
+      color: #d7faff;
+      font-size: 11px;
+    }
+
+    @media (max-width: 720px) {
+      #collection {
+        top: auto;
+        right: 10px;
+        bottom: 10px;
+        width: min(320px, calc(100vw - 20px));
+        max-height: 44vh;
+      }
+
+      #core {
+        top: 10px;
+        left: 10px;
+        width: min(260px, calc(100vw - 20px));
+        max-height: 48vh;
+      }
+
+      #battle {
+        right: auto;
+        bottom: calc(44vh + 18px);
+        left: 10px;
+        width: min(300px, calc(100vw - 20px));
+      }
     }
   </style>
 
@@ -98,7 +268,8 @@
     {
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+        "ethers": "https://cdn.jsdelivr.net/npm/ethers@6.13.4/+esm"
       }
     }
   </script>
@@ -119,6 +290,8 @@
     <input id="speed" type="range" min="0.1" max="5" step="0.1" value="1" />
 
     <button id="spawn">Create a being</button>
+    <button id="summonGuardian" class="secondary">Summon holographic guardian</button>
+    <button id="toggleTower" class="secondary">Hide holographic tower</button>
     <button id="pause" class="secondary">Pause simulation</button>
     <button id="reset" class="secondary">Reset world</button>
 
@@ -128,12 +301,52 @@
     </p>
   </aside>
 
+  <section id="collection" aria-label="Holographic character NFT collection">
+    <h2>HOLOGRAPHIC CHARACTERS</h2>
+    <p class="collection-subtitle">On-chain collectibles · Base Sepolia</p>
+    <button id="connectWallet">Connect wallet</button>
+    <p id="walletStatus" aria-live="polite">Wallet not connected.</p>
+    <label for="nftContractAddress">Collection contract</label>
+    <input id="nftContractAddress" type="text" spellcheck="false"
+      placeholder="Deploy the NFT contract, then paste its address" />
+    <button id="loadCollection" class="secondary">Load collection</button>
+    <div id="collectionStats">Collection not loaded.</div>
+    <button id="mintCharacter" disabled>Mint holographic character</button>
+    <p id="collectionStatus" aria-live="polite">Free test mint. Wallet confirmation required.</p>
+    <div id="ownedCharacters" aria-live="polite"></div>
+  </section>
+
+  <section id="battle" aria-label="Guardian battle">
+    <div id="battleHeader">
+      <div>
+        <strong>GUARDIAN // CYAN-01</strong>
+        <div class="health"><div id="guardianHealthFill" class="healthFill"></div></div>
+        <span id="guardianHealthText">1000 / 1000</span>
+      </div>
+      <div>
+        <strong>VOID MONSTER</strong>
+        <div class="health"><div id="enemyHealthFill" class="healthFill"></div></div>
+        <span id="enemyHealthText">800 / 800</span>
+      </div>
+    </div>
+    <div id="battleActions">
+      <button id="fight">Fight</button>
+      <button id="pulse" class="secondary">Pulse Beam</button>
+      <button id="shield" class="secondary">Star Shield</button>
+      <button id="nova" class="secondary">Nova Strike</button>
+    </div>
+    <p id="battleMessage">Guardian ready.</p>
+  </section>
+
   <script type="module">
     import * as THREE from "three";
     import { OrbitControls } from "three/addons/controls/OrbitControls.js";
     import { createGalaxy } from "./galaxy.js";
     import { createCreature } from "./creatures.js";
+    import { createTower } from "./tower.js";
+    import { initializeNftCollection } from "./nft.js";
 
+    initializeNftCollection();
     const STORAGE_KEY = "my-galaxy-v1";
     const WORLD_RADIUS = 5;
     const MAX_BEINGS = 200;
@@ -179,7 +392,7 @@
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 3));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     document.body.appendChild(renderer.domElement);
 
@@ -234,6 +447,17 @@
     // Everything attached to the world rotates with it.
     const world = new THREE.Group();
     scene.add(world);
+    const tower = createTower();
+    const towerLatitude = 0.28;
+    const towerLongitude = 2.2;
+    const towerNormal = new THREE.Vector3(
+      Math.cos(towerLatitude) * Math.cos(towerLongitude),
+      Math.sin(towerLatitude),
+      Math.cos(towerLatitude) * Math.sin(towerLongitude)
+    );
+    tower.mesh.position.copy(towerNormal).multiplyScalar(WORLD_RADIUS + 0.04);
+    tower.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), towerNormal);
+    world.add(tower.mesh);
 
     const planet = new THREE.Mesh(
       new THREE.SphereGeometry(WORLD_RADIUS, 48, 48),
@@ -283,6 +507,132 @@
 
     const beings = [];
     const up = new THREE.Vector3(0, 1, 0);
+    let guardian = null;
+    let guardianBattle = null;
+    let enemyBattle = null;
+    let guardianCooldown = 0;
+
+    const battleMessage = document.getElementById("battleMessage");
+    const guardianHealthFill = document.getElementById("guardianHealthFill");
+    const enemyHealthFill = document.getElementById("enemyHealthFill");
+    const guardianHealthText = document.getElementById("guardianHealthText");
+    const enemyHealthText = document.getElementById("enemyHealthText");
+
+    function updateHealth() {
+      const guardianPercent = Math.max(0, guardianBattle.health / guardianBattle.maxHealth);
+      const enemyPercent = Math.max(0, enemyBattle.health / enemyBattle.maxHealth);
+      guardianHealthFill.style.width = `${guardianPercent * 100}%`;
+      enemyHealthFill.style.width = `${enemyPercent * 100}%`;
+      guardianHealthText.textContent = `${Math.max(0, guardianBattle.health)} / ${guardianBattle.maxHealth}`;
+      enemyHealthText.textContent = `${Math.max(0, enemyBattle.health)} / ${enemyBattle.maxHealth}`;
+    }
+
+    function enemyTurn() {
+      if (!guardianBattle || !enemyBattle) return;
+
+      if (enemyBattle.health <= 0) {
+        battleMessage.textContent = "Void monster defeated. Galactic sector secured.";
+        return;
+      }
+
+      const damage = 40 + Math.floor(Math.random() * 35);
+      guardianBattle.health = Math.max(0, guardianBattle.health - damage);
+      battleMessage.textContent = `Void monster attacks for ${damage} damage.`;
+      updateHealth();
+
+      if (guardianBattle.health <= 0) {
+        battleMessage.textContent = "Guardian energy depleted. Summon again to recharge.";
+      }
+    }
+
+    function guardianAction(action) {
+      if (!guardianBattle || !enemyBattle) {
+        battleMessage.textContent = "Summon the guardian first.";
+        return;
+      }
+
+      if (guardianBattle.health <= 0) {
+        battleMessage.textContent = "Guardian is depleted.";
+        return;
+      }
+
+      if (enemyBattle.health <= 0) {
+        enemyBattle.health = enemyBattle.maxHealth;
+        enemyHealthFill.style.width = "100%";
+        enemyHealthText.textContent = `${enemyBattle.maxHealth} / ${enemyBattle.maxHealth}`;
+      }
+
+      const moves = {
+        fight: { damage: 55, text: "Guardian strikes" },
+        pulse: { damage: 90, text: "Pulse Beam fires" },
+        shield: { damage: 20, text: "Star Shield absorbs and counters" },
+        nova: { damage: 180, text: "Nova Strike detonates" }
+      };
+      const move = moves[action];
+
+      if (action === "shield") {
+        guardianBattle.health = Math.min(
+          guardianBattle.maxHealth,
+          guardianBattle.health + 90
+        );
+      }
+
+      enemyBattle.health = Math.max(0, enemyBattle.health - move.damage);
+      battleMessage.textContent = `${move.text} for ${move.damage} damage.`;
+      updateHealth();
+
+      if (enemyBattle.health > 0) {
+        window.setTimeout(enemyTurn, 420);
+      } else {
+        battleMessage.textContent = "Void monster defeated. Galactic sector secured.";
+      }
+    }
+
+    function createGuardian() {
+      if (guardian) {
+        guardian.mesh.visible = true;
+        guardianBattle.health = guardianBattle.maxHealth;
+        updateHealth();
+        battleMessage.textContent = "Guardian online.";
+        return;
+      }
+
+      const creature = createCreature({ type: "guardian" });
+      guardian = {
+        mesh: creature.mesh,
+        creature,
+        latitude: 0.62,
+        longitude: -0.7
+      };
+      updateBeingPosition({
+        mesh: guardian.mesh,
+        latitude: guardian.latitude,
+        longitude: guardian.longitude
+      });
+      world.add(guardian.mesh);
+
+      const enemy = createCreature();
+      enemy.mesh.scale.setScalar(1.9);
+      enemy.mesh.traverse((object) => {
+        if (object.isMesh && object.material && object.material.emissive) {
+          object.material.emissive.set(0xff397a);
+          object.material.emissiveIntensity = 1.1;
+        }
+      });
+      const enemyPosition = new THREE.Vector3(
+        Math.cos(0.35) * Math.cos(1.9),
+        Math.sin(0.35),
+        Math.cos(0.35) * Math.sin(1.9)
+      ).multiplyScalar(WORLD_RADIUS + 0.2);
+      enemy.mesh.position.copy(enemyPosition);
+      enemy.mesh.quaternion.setFromUnitVectors(up, enemyPosition.clone().normalize());
+      world.add(enemy.mesh);
+
+      guardianBattle = { health: 1000, maxHealth: 1000 };
+      enemyBattle = { health: 800, maxHealth: 800, mesh: enemy };
+      updateHealth();
+      battleMessage.textContent = "Holographic guardian summoned.";
+    }
 
     function createBeing() {
       if (beings.length >= MAX_BEINGS) return;
@@ -354,6 +704,18 @@
       save();
     });
 
+    document.getElementById("summonGuardian").addEventListener("click", createGuardian);
+    document.getElementById("toggleTower").addEventListener("click", (event) => {
+      tower.mesh.visible = !tower.mesh.visible;
+      event.currentTarget.textContent = tower.mesh.visible
+        ? "Hide holographic tower"
+        : "Show holographic tower";
+    });
+    document.getElementById("fight").addEventListener("click", () => guardianAction("fight"));
+    document.getElementById("pulse").addEventListener("click", () => guardianAction("pulse"));
+    document.getElementById("shield").addEventListener("click", () => guardianAction("shield"));
+    document.getElementById("nova").addEventListener("click", () => guardianAction("nova"));
+
     pauseButton.addEventListener("click", () => {
       paused = !paused;
       statusLabel.textContent = paused ? "Paused" : "Running";
@@ -390,6 +752,7 @@
         const step = delta * speed;
         elapsed += step;
         galaxy.update(step);
+        tower.update(step, elapsed);
 
         world.rotation.y += step * 0.12;
 
@@ -406,6 +769,14 @@
 
           updateBeingPosition(being);
           being.creature.update(step, elapsed);
+        }
+
+        if (guardian) {
+          guardian.creature.update(step, elapsed);
+        }
+
+        if (enemyBattle) {
+          enemyBattle.mesh.update(step, elapsed);
         }
       }
 
